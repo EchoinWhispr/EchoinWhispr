@@ -6,18 +6,18 @@
     "dev": "convex dev",
     "deploy": "convex deploy",
     "generate": "convex codegen",
+    "type-check": "tsc --noEmit",
     "lint": "tsc --noEmit",
     "clean": "rm -rf .convex"
   },
   "dependencies": {
     "@clerk/clerk-sdk-node": "^5.1.6",
-    "convex": "^1.9.0",
+    "convex": "^1.48.0",
     "svix": "^1.76.1",
     "zod": "^4.1.5"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
-    "convex": "^1.19.0",
-    "typescript": "^5.0.0"
+    "typescript": "^5.9.3"
   }
 }

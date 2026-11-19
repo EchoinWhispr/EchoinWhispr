@@ -110,6 +110,7 @@ export function useAuthStatus(): UseAuthStatusReturn {
   const isProcessingRef = useRef(false);
   const hasInitializedRef = useRef(false);
   const lastAuthStateRef = useRef<AuthState>('initializing');
+  const retryUserCreationRef = useRef<((attemptNumber: number) => Promise<void>) | null>(null);
 
   // Computed authentication states using useMemo to prevent unnecessary recalculations
   const isLoading = useMemo(() => {
@@ -255,8 +256,8 @@ export function useAuthStatus(): UseAuthStatusReturn {
         if (newRetryCount < MAX_RETRY_ATTEMPTS) {
           const delay = Math.min(1000 * Math.pow(2, newRetryCount - 1), 30000); // Exponential backoff, max 30s
 
-          retryTimeoutRef.current = setTimeout(() => {
-            retryUserCreation(newRetryCount + 1);
+retryTimeoutRef.current = setTimeout(() => {
+            retryUserCreationRef.current?.(newRetryCount + 1);
           }, delay);
         } else {
           // Max retries exceeded, transition to error state
@@ -268,6 +269,8 @@ export function useAuthStatus(): UseAuthStatusReturn {
     },
     [getOrCreateUser, toast, transitionToState]
   );
+
+  
 
   // Main authentication effect - runs only when core auth state changes
   useEffect(() => {
@@ -302,7 +305,7 @@ export function useAuthStatus(): UseAuthStatusReturn {
       hasInitializedRef.current = true;
 
       try {
-        await retryUserCreation(1);
+        retryUserCreationRef.current?.(1);
       } catch (error) {
         // Even if retryUserCreation fails, we've initialized, so don't reset the flag
         console.error('Authentication initialization failed:', error);
@@ -326,12 +329,12 @@ export function useAuthStatus(): UseAuthStatusReturn {
     retryUserCreation,
   ]);
 
-  // Clear error when user successfully authenticates
-  useEffect(() => {
+  // Clear error when user successfully authenticated
+  const userCreationErrorDerived = useMemo(() => {
     if (isAuthenticated && userCreationError) {
-      setUserCreationError(null);
-      setRetryCount(0);
+      return null;
     }
+    return userCreationError;
   }, [isAuthenticated, userCreationError]);
 
   /**
@@ -454,7 +457,7 @@ export function useAuthStatus(): UseAuthStatusReturn {
     // User creation status
     isProcessing: authState === 'processing',
     isCreatingUser: authState === 'processing',
-    userCreationError,
+    userCreationError: userCreationErrorDerived,
     retryCount,
 
     // Username selection state

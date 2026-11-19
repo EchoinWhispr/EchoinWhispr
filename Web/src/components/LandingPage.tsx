@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useEffect } from 'react';
+import React, { useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { motion, useScroll, useTransform } from 'framer-motion';
@@ -222,7 +222,7 @@ const OrbitingStars = () => {
 };
 
 
-export default function LandingPage(): JSX.Element {
+export default function LandingPage(): React.JSX.Element {
   const prefersReducedMotion = useReducedMotion();
   const containerRef = useRef<HTMLDivElement>(null);
   

@@ -14,12 +14,11 @@ export type ToasterToast = ToastProps & {
   action?: ToastActionElement;
 };
 
-const actionTypes = {
-  ADD_TOAST: 'ADD_TOAST',
-  UPDATE_TOAST: 'UPDATE_TOAST',
-  DISMISS_TOAST: 'DISMISS_TOAST',
-  REMOVE_TOAST: 'REMOVE_TOAST',
-} as const;
+export type ActionType =
+    | 'ADD_TOAST'
+    | 'UPDATE_TOAST'
+    | 'DISMISS_TOAST'
+    | 'REMOVE_TOAST';
 
 let count = 0;
 
@@ -28,23 +27,21 @@ function genId() {
   return count.toString();
 }
 
-type ActionType = typeof actionTypes;
-
 type Action =
   | {
-      type: ActionType['ADD_TOAST'];
+      type: 'ADD_TOAST';
       toast: ToasterToast;
     }
   | {
-      type: ActionType['UPDATE_TOAST'];
+      type: 'UPDATE_TOAST';
       toast: Partial<ToasterToast>;
     }
   | {
-      type: ActionType['DISMISS_TOAST'];
+      type: 'DISMISS_TOAST';
       toastId?: ToasterToast['id'];
     }
   | {
-      type: ActionType['REMOVE_TOAST'];
+      type: 'REMOVE_TOAST';
       toastId?: ToasterToast['id'];
     };
 
@@ -109,17 +106,23 @@ export const reducer = (state: State, action: Action): State => {
         ),
       };
     }
-    case 'REMOVE_TOAST':
-      if (action.toastId === undefined) {
+    case 'REMOVE_TOAST': {
+      const { toastId } = action;
+
+      if (toastId === undefined) {
         return {
           ...state,
           toasts: [],
         };
       }
+
       return {
         ...state,
-        toasts: state.toasts.filter(t => t.id !== action.toastId),
+        toasts: state.toasts.filter(t => t.id !== toastId),
       };
+    }
+    default:
+      return state;
   }
 };
 
@@ -160,9 +163,9 @@ export function ToastStateProvider({ children }: { children: React.ReactNode }) 
     };
   }, []);
 
-  const dismissFn = React.useCallback((toastId?: string) => {
+const dismissFn = React.useCallback((toastId?: string) => {
     dispatch({ type: 'DISMISS_TOAST', toastId });
-    
+
     if (toastId) {
       addToRemoveQueue(toastId, dispatch);
     } else {
@@ -170,7 +173,7 @@ export function ToastStateProvider({ children }: { children: React.ReactNode }) 
         addToRemoveQueue(toast.id, dispatch);
       });
     }
-  }, [state.toasts]);
+  }, [state.toasts, dispatch]);
 
   const contextValue = React.useMemo(
     () => ({

@@ -127,8 +127,6 @@ export function useSessionExpiry(
       return;
     }
 
-    checkSessionExpiry();
-
     checkIntervalRef.current = setInterval(checkSessionExpiry, checkIntervalMs);
 
     return () => {

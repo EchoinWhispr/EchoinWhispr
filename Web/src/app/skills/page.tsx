@@ -107,12 +107,12 @@ export default function SkillsPage() {
     }
   };
 
-  const handleRemoveSkill = async (skillId: Id<'skills'>) => {
+const handleRemoveSkill = async (skillId: Id<'skills'>) => {
     try {
       await removeSkill({ skillId });
-      toast({ title: "Skill removed" });
-    } catch (error) {
-      toast({ title: "Failed to remove", variant: "destructive" });
+      toast({ title: 'Skill removed' });
+    } catch {
+      toast({ title: 'Failed to remove', variant: 'destructive' });
     }
   };
 
@@ -127,7 +127,7 @@ export default function SkillsPage() {
       });
 
       toast({
-        title: "Request sent! 📬",
+        title: 'Request sent!',
         description: "They'll be notified of your interest.",
       });
 
@@ -135,11 +135,11 @@ export default function SkillsPage() {
       setSelectedTeacher(null);
       setRequestMessage('');
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : "Unknown error";
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
       toast({
-        title: "Failed to send request",
+        title: 'Failed to send request',
         description: errorMessage,
-        variant: "destructive",
+        variant: 'destructive',
       });
     }
   };
@@ -148,11 +148,11 @@ export default function SkillsPage() {
     try {
       await respondToRequest({ matchId, accept });
       toast({
-        title: accept ? "Request accepted! 🤝" : "Request declined",
-        description: accept ? "You can now start the skill exchange!" : "",
+        title: accept ? 'Request accepted!' : 'Request declined',
+        description: accept ? 'You can now start the skill exchange!' : '',
       });
-    } catch (error) {
-      toast({ title: "Failed to respond", variant: "destructive" });
+    } catch {
+      toast({ title: 'Failed to respond', variant: 'destructive' });
     }
   };
 

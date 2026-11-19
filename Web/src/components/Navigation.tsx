@@ -89,6 +89,16 @@ export const Navigation = () => {
   );
 
   if (!isLoaded) {
+    // Avoid double navbars or flashes on public and auth routes where pages provide their own headers
+    if (
+      pathname === '/' ||
+      pathname.startsWith('/sign-in') ||
+      pathname.startsWith('/sign-up') ||
+      pathname.startsWith('/legal')
+    ) {
+      return null;
+    }
+
     return (
       <nav className="fixed top-0 w-full z-50">
         <div className="absolute inset-0 bg-gradient-to-b from-background/95 via-background/80 to-transparent backdrop-blur-xl" />

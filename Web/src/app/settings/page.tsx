@@ -64,9 +64,9 @@ export default function SettingsPage() {
       if (key === 'themePreference') {
         setTheme(value as string);
       }
-      toast({ title: "Settings saved" });
-    } catch (error) {
-      toast({ title: "Failed to save", variant: "destructive" });
+      toast({ title: 'Settings saved' });
+    } catch {
+      toast({ title: 'Failed to save', variant: 'destructive' });
     }
   };
 
@@ -82,9 +82,9 @@ export default function SettingsPage() {
         preferMentee: resonancePrefs?.preferMentee ?? false,
       };
       await updateResonancePrefs({ ...currentPrefs, ...updates });
-      toast({ title: "Preferences updated" });
-    } catch (error) {
-      toast({ title: "Failed to update", variant: "destructive" });
+      toast({ title: 'Preferences updated' });
+    } catch {
+      toast({ title: 'Failed to update', variant: 'destructive' });
     }
   };
 
@@ -93,18 +93,18 @@ export default function SettingsPage() {
       // If same phase is clicked, unselect it
       const newPhase = currentUser?.lifePhase === phase ? '' : phase;
       await updateLifePhase({ lifePhase: newPhase });
-      toast({ title: newPhase ? "Life phase updated" : "Life phase cleared" });
-    } catch (error) {
-      toast({ title: "Failed to update", variant: "destructive" });
+      toast({ title: newPhase ? 'Life phase updated' : 'Life phase cleared' });
+    } catch {
+      toast({ title: 'Failed to update', variant: 'destructive' });
     }
   };
 
   const handleMentorshipChange = async (key: string, value: boolean) => {
     try {
       await updateMentorship({ [key]: value });
-      toast({ title: "Mentorship settings updated" });
-    } catch (error) {
-      toast({ title: "Failed to update", variant: "destructive" });
+      toast({ title: 'Mentorship settings updated' });
+    } catch {
+      toast({ title: 'Failed to update', variant: 'destructive' });
     }
   };
 

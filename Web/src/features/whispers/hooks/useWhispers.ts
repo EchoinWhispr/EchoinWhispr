@@ -217,7 +217,7 @@ export function useMarkAsRead() {
         setIsLoading(false);
       }
     },
-    [toast, user?.id]
+    [toast, user]
   );
 
   return {

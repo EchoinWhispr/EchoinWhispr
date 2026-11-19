@@ -115,13 +115,18 @@ export function Dashboard() {
     }
   }, [dashboardData?.isDeleted, signOut, router]);
 
-  const isLoading = dashboardData === undefined || myChambers === undefined;
-
-  const [currentDate, setCurrentDate] = useState<Date | null>(null);
-
+  // Escape timeout: if network is slow, never block user indefinitely
+  const [hasTimedOut, setHasTimedOut] = useState(false);
   useEffect(() => {
-    setCurrentDate(new Date());
+    const timer = setTimeout(() => setHasTimedOut(true), 5000);
+    return () => clearTimeout(timer);
   }, []);
+
+  const isLoading = !hasTimedOut && dashboardData === undefined;
+
+  const [currentDate] = useState<Date | null>(
+    () => (typeof window !== 'undefined' ? new Date() : null)
+  );
 
   const getGreeting = () => {
     if (!currentDate) return 'Hello';
@@ -429,7 +434,13 @@ export function Dashboard() {
                 </Badge>
               </div>
               <div className="space-y-3 relative z-10">
-                {myChambers?.filter((c): c is NonNullable<typeof c> => c !== null && c !== undefined).slice(0, 4).map((chamber, index) => (
+                {myChambers === undefined ? (
+                  <>
+                    <DashboardChamberSkeleton />
+                    <DashboardChamberSkeleton />
+                  </>
+                ) : myChambers.length > 0 ? (
+                  myChambers.filter((c): c is NonNullable<typeof c> => c !== null && c !== undefined).slice(0, 4).map((chamber, index) => (
                     <div 
                       key={chamber._id} 
                       onClick={(e) => { e.preventDefault(); e.stopPropagation(); router.push(`/chambers/${chamber._id}`); }}
@@ -468,8 +479,8 @@ export function Dashboard() {
                         </p>
                       )}
                     </div>
-                  ))}
-                {(!myChambers || myChambers.length === 0) && (
+                  ))
+                ) : (
                   <div className="text-center py-8 text-muted-foreground relative z-10">
                     <div className="w-16 h-16 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-amber-500/20 to-orange-500/20 flex items-center justify-center shadow-lg shadow-amber-500/10">
                       <Radio className="w-8 h-8 text-amber-500/50" />

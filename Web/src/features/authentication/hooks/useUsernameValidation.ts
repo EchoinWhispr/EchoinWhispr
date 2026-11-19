@@ -33,8 +33,6 @@ export interface UseUsernameValidationReturn {
   isDebouncing: boolean;
 }
 
-
-
 /**
  * Custom hook for validating usernames with real-time feedback
  * Provides debounced validation, availability checking, and comprehensive error handling
@@ -45,8 +43,6 @@ export function useUsernameValidation(): UseUsernameValidationReturn {
   // Local state for validation
   const [username, setUsername] = useState('');
   const [debouncedUsername, setDebouncedUsername] = useState('');
-  const [isDebouncing, setIsDebouncing] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // Convex query for checking username availability
   const checkUsernameAvailability = useQuery(
@@ -56,18 +52,18 @@ export function useUsernameValidation(): UseUsernameValidationReturn {
 
   // Debounce username input (500ms delay)
   useEffect(() => {
-    setIsDebouncing(true);
     const timer = setTimeout(() => {
       setDebouncedUsername(username);
-      setIsDebouncing(false);
     }, 500);
 
     return () => clearTimeout(timer);
   }, [username]);
 
-  // Note: Format validation is now handled in the component to avoid render-phase state updates
-
   // Determine validation status based on current state
+  const isDebouncing = useMemo(() => {
+    return username !== '' && debouncedUsername === '';
+  }, [username, debouncedUsername]);
+
   const status = useMemo<UsernameValidationStatus>(() => {
     if (!username) return 'idle';
 
@@ -80,10 +76,12 @@ export function useUsernameValidation(): UseUsernameValidationReturn {
     return 'unavailable';
   }, [username, isDebouncing, checkUsernameAvailability]);
 
-  // Determine if username is valid and available
-  const isValid = useMemo(() => {
-    return status === 'available';
-  }, [status]);
+  const derivedErrorMessage = useMemo<string | null>(() => {
+    if (checkUsernameAvailability !== null && debouncedUsername) {
+      return 'This username is already taken';
+    }
+    return null;
+  }, [checkUsernameAvailability, debouncedUsername]);
 
   const isAvailable = useMemo(() => {
     if (status === 'available') return true;
@@ -93,22 +91,17 @@ export function useUsernameValidation(): UseUsernameValidationReturn {
 
   /**
    * Validate a username with real-time feedback
-    * Updates internal state and triggers validation checks
-    *
-    * @param inputUsername - The username to validate
-    */
-   const validateUsername = useCallback(
-     (inputUsername: string) => {
-       const trimmedUsername = inputUsername.trim().toLowerCase();
-       setUsername(trimmedUsername);
-
-       // Clear previous error messages
-       setErrorMessage(null);
-
-       // Validation will continue via the debounced effect
-     },
-     []
-   );
+   * Updates internal state and triggers validation checks
+   *
+   * @param inputUsername - The username to validate
+   */
+  const validateUsername = useCallback(
+    (inputUsername: string) => {
+      const trimmedUsername = inputUsername.trim().toLowerCase();
+      setUsername(trimmedUsername);
+    },
+    []
+  );
 
   /**
    * Clear all validation state
@@ -117,42 +110,13 @@ export function useUsernameValidation(): UseUsernameValidationReturn {
   const clearValidation = useCallback(() => {
     setUsername('');
     setDebouncedUsername('');
-    setErrorMessage(null);
-    setIsDebouncing(false);
   }, []);
-
-  // Handle validation errors
-  useEffect(() => {
-    if (checkUsernameAvailability === undefined && debouncedUsername) {
-      // Still validating
-      return;
-    }
-
-    if (checkUsernameAvailability !== null && debouncedUsername) {
-      // Username is taken
-      setErrorMessage('This username is already taken');
-    }
-  }, [checkUsernameAvailability, debouncedUsername]);
-
-  // Handle network errors
-  useEffect(() => {
-    if (
-      checkUsernameAvailability === undefined &&
-      debouncedUsername &&
-      !isDebouncing
-    ) {
-      // This might indicate a network error or the query failed
-      console.warn(
-        'Username availability check returned undefined, possible network error'
-      );
-    }
-  }, [checkUsernameAvailability, debouncedUsername, isDebouncing]);
 
   return {
     // Current validation state
     status,
-    errorMessage,
-    isValid,
+    errorMessage: derivedErrorMessage,
+    isValid: status === 'available',
     isAvailable,
 
     // Actions

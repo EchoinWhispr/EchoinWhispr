@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useCallback, useEffect } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { FEATURE_FLAGS } from '@/config/featureFlags';
@@ -31,7 +31,6 @@ export default function WhisperDetailPage() {
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
-  const [mounted, setMounted] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const whisper = useQuery(
@@ -70,15 +69,6 @@ export default function WhisperDetailPage() {
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
-  }, [imagePreview]);
-
-  useEffect(() => {
-    setMounted(true);
-    return () => {
-      if (imagePreview) {
-        URL.revokeObjectURL(imagePreview);
-      }
-    };
   }, [imagePreview]);
 
   if (!isValidId) {
@@ -190,7 +180,7 @@ export default function WhisperDetailPage() {
   const isReplyDisabled = (!replyContent.trim() && !selectedImage) || isReplying || isUploading;
 
   // Loading state skeleton matching the new design
-  if (!whisper || !mounted) {
+  if (!whisper) {
     return (
       <div className="min-h-[100dvh] pt-20 pb-10 px-4 md:px-8 lg:px-12 flex justify-center">
         <div className="w-full max-w-3xl space-y-6">

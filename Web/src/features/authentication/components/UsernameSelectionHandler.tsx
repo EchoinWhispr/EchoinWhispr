@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useAuthStatus } from '../hooks/useAuthStatus';
 import { UsernamePickerModal } from './UsernamePickerModal';
 import { useQuery } from 'convex/react';
@@ -11,7 +11,7 @@ import { api } from '@/lib/convex';
  * This component should be placed in the main layout or authentication flow to handle
  * username selection when needed for new users
  */
-export function UsernameSelectionHandler(): JSX.Element | null {
+export function UsernameSelectionHandler(): React.JSX.Element | null {
   const {
     isUsernameSelectionOpen,
     showUsernamePicker,

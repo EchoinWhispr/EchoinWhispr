@@ -4,7 +4,12 @@ import { api } from '@/lib/convex';
 import { useToast } from '@/hooks/use-toast';
 
 export const usePushNotifications = () => {
-  const [permission, setPermission] = useState<NotificationPermission>('default');
+  const [permission, setPermission] = useState<NotificationPermission>(
+    () =>
+      typeof window !== 'undefined' && 'Notification' in window
+        ? Notification.permission
+        : 'default'
+  );
   const [isRegistering, setIsRegistering] = useState(false);
   const registerPushToken = useMutation(api.users.registerPushToken);
   const { toast } = useToast();
@@ -12,9 +17,6 @@ export const usePushNotifications = () => {
 
   useEffect(() => {
     isMountedRef.current = true;
-    if (typeof window !== 'undefined' && 'Notification' in window) {
-      setPermission(Notification.permission);
-    }
     return () => {
       isMountedRef.current = false;
     };

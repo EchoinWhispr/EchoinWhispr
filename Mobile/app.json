@@ -1,0 +1,34 @@
+{
+  "expo": {
+    "name": "EchoinWhispr",
+    "slug": "echoinwhispr",
+    "owner": "emmylex",
+    "version": "1.0.0",
+    "sdkVersion": "58.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "scheme": "echoinwhispr",
+    "newArchEnabled": true,
+    "splash": {
+      "backgroundColor": "#09090b"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.echoinwhispr.app"
+    },
+    "android": {
+      "package": "com.echoinwhispr.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#09090b"
+      }
+    },
+    "web": {
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store"
+    ]
+  }
+}

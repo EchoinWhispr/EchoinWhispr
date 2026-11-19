@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useQuery, useMutation } from 'convex/react';
 import { api } from '@/lib/convex';
 import { useUser } from '@clerk/nextjs';
@@ -58,8 +58,8 @@ export default function ProfilePage() {
     interests: '',
   });
 
-  useEffect(() => {
-    if (currentUser && !isEditing) {
+  const syncEditData = useCallback(() => {
+    if (currentUser) {
       setEditData({
         displayName: currentUser.displayName || '',
         career: currentUser.career || '',
@@ -67,7 +67,15 @@ export default function ProfilePage() {
         interests: currentUser.interests?.join(', ') || '',
       });
     }
-  }, [currentUser, isEditing]);
+  }, [currentUser]);
+
+  useEffect(() => {
+    if (isEditing) {
+      return;
+    }
+    const timer = setTimeout(syncEditData, 0);
+    return () => clearTimeout(timer);
+  }, [isEditing, syncEditData]);
 
   const chambersCount = myChambers?.length || 0;
   const friendCount = friendsList?.totalCount || 0;
@@ -118,14 +126,7 @@ export default function ProfilePage() {
   };
 
   const handleCancel = () => {
-    if (currentUser) {
-      setEditData({
-        displayName: currentUser.displayName || '',
-        career: currentUser.career || '',
-        mood: currentUser.mood || '',
-        interests: currentUser.interests?.join(', ') || '',
-      });
-    }
+    syncEditData();
     setIsEditing(false);
   };
 

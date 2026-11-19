@@ -24,7 +24,7 @@ function validateConvexUrl(): string | null {
     }
 
     return convexUrl;
-  } catch (error) {
+  } catch {
     console.warn(`NEXT_PUBLIC_CONVEX_URL is not a valid absolute URL: ${convexUrl}`);
     return null;
   }
@@ -39,8 +39,8 @@ export function getConvexClient(): ConvexReactClient | null {
     if (!convexUrl) return null;
     const client = new ConvexReactClient(convexUrl);
     return client;
-  } catch (error) {
-    console.error('Failed to create Convex client:', error);
+  } catch {
+    console.error('Failed to create Convex client:');
     return null;
   }
 }

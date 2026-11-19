@@ -20,7 +20,7 @@ export interface CancellableQueryOptions<T> {
 
 export function useCancellableQuery<T>(
   queryFn: (signal: AbortSignal) => Promise<T>,
-  deps: React.DependencyList = [],
+  _deps: React.DependencyList = [],
   options: CancellableQueryOptions<T> = {}
 ): CancellableQueryResult<T> {
   const {
@@ -40,6 +40,7 @@ export function useCancellableQuery<T>(
   const retryAttemptRef = useRef(0);
   const mountedRef = useRef(false);
   const retryTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const executeQueryRef = useRef<(() => Promise<void>) | null>(null);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -86,14 +87,15 @@ export function useCancellableQuery<T>(
       }
 
       const error = err instanceof Error ? err : new Error(String(err));
-      
+
       if (retryAttemptRef.current < retryCount) {
         retryAttemptRef.current++;
-        retryTimeoutRef.current = setTimeout(() => {
+        const retryTimeout = setTimeout(() => {
           if (mountedRef.current) {
-            executeQuery();
+            executeQueryRef.current?.();
           }
         }, retryDelay);
+        retryTimeoutRef.current = retryTimeout;
         return;
       }
 
@@ -104,15 +106,19 @@ export function useCancellableQuery<T>(
         setIsLoading(false);
       }
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [...deps, retryCount, retryDelay]);
+  }, [retryCount, retryDelay, queryFn, onSuccess, onError]);
+
+  useEffect(() => {
+    executeQueryRef.current = executeQuery;
+  }, [executeQuery]);
 
   useEffect(() => {
     if (!enabled) {
       return;
     }
 
-    executeQuery();
+    const execute = () => executeQueryRef.current?.();
+    execute();
 
     return () => {
       if (abortControllerRef.current) {
@@ -122,7 +128,7 @@ export function useCancellableQuery<T>(
         clearTimeout(retryTimeoutRef.current);
       }
     };
-  }, [enabled, executeQuery]);
+  }, [enabled]);
 
   const refetch = useCallback(() => {
     retryAttemptRef.current = 0;
@@ -161,11 +167,10 @@ export function useCancellableFetch<T>(
 
       return response.json();
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [url, JSON.stringify(fetchOptions)]
+    [url, fetchOptions]
   );
 
-  return useCancellableQuery(queryFn, [url, JSON.stringify(fetchOptions)], {
+  return useCancellableQuery(queryFn, [url, fetchOptions], {
     enabled: enabled && !!url,
     onSuccess,
     onError,
@@ -174,7 +179,7 @@ export function useCancellableFetch<T>(
 
 export function createCancellableRequest() {
   const abortController = new AbortController();
-  
+
   return {
     signal: abortController.signal,
     abort: () => abortController.abort(),

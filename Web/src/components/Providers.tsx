@@ -79,8 +79,8 @@ export function Providers({ children }: ProvidersProps) {
             publishableKey={clerkPublishableKey}
             signInUrl="/sign-in"
             signUpUrl="/sign-up"
-            afterSignInUrl="/"
-            afterSignUpUrl="/"
+            signInFallbackRedirectUrl="/"
+            signUpFallbackRedirectUrl="/"
           >
             {convex ? (
               <ConvexProviderWithClerk client={convex} useAuth={useAuth}>

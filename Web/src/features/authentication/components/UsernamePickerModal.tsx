@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useUser } from '@clerk/nextjs';
 import { useMutation } from 'convex/react';
 import { api } from '@/lib/convex';
@@ -79,7 +79,7 @@ export function UsernamePickerModal({
   isOpen,
   onClose,
   onSuccess,
-}: UsernamePickerModalProps): JSX.Element | null {
+}: UsernamePickerModalProps): React.JSX.Element | null {
   // Clerk user data
   const { user } = useUser();
   const { toast } = useToast();

@@ -1,5 +1,7 @@
 'use client';
 
+import React from 'react';
+
 import {
   Toast,
   ToastClose,
@@ -11,7 +13,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import type { ToasterToast } from '@/hooks/use-toast';
 
-function ToasterContent(): JSX.Element {
+function ToasterContent(): React.JSX.Element {
   const { toasts } = useToast();
 
   return (

@@ -1,17 +1,18 @@
 'use client';
 
+import React from 'react';
 import { SignUp } from '@clerk/nextjs';
 import { dark } from '@clerk/themes';
 
 export const dynamic = 'force-dynamic';
 
-export default function SignUpPage(): JSX.Element {
+export default function SignUpPage(): React.JSX.Element {
   return (
     <SignUp
       routing="path"
       path="/sign-up"
       signInUrl="/sign-in"
-      redirectUrl="/"
+      fallbackRedirectUrl="/"
       appearance={{
         baseTheme: dark,
         elements: {
@@ -25,7 +26,6 @@ export default function SignUpPage(): JSX.Element {
           footerActionLink: 'text-primary hover:text-primary/90',
         },
       }}
-      afterSignInUrl="/"
     />
   );
 }

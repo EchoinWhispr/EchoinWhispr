@@ -48,6 +48,10 @@
     --ring: 199 89% 48%;
     --radius: 0.75rem;
 
+    /* Typography */
+    --font-inter: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-outfit: 'Outfit', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
     /* Glow Effects - Sky Blue & Creative Magenta */
     --glow-primary: 0 0 30px rgba(14, 165, 233, 0.5);
     --glow-primary-intense: 0 0 50px rgba(14, 165, 233, 0.7);
@@ -80,11 +84,13 @@
     overflow-x: hidden;
   }
 
-  /* Prevent layout shift when dialogs/modals open on desktop (scrollbar removal causes ~15px shift) */
-  @media (min-width: 768px) {
-    body {
-      scrollbar-gutter: stable;
-    }
+  /* Prevent layout shift when dialogs/modals open (Radix UI scrollbar lock injection causes resize jump) */
+  html {
+    scrollbar-gutter: stable;
+  }
+  body[data-scroll-locked] {
+    padding-right: 0 !important;
+    margin-right: 0 !important;
   }
 
   /* Custom scrollbar for dark theme */

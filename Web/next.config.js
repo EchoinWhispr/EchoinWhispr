@@ -38,6 +38,8 @@ const nextConfig = {
     NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:
       process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY,
   },
+  // Turbopack configuration
+  turbopack: {},
   // Webpack configuration
   webpack: (config) => {
     // Suppress the "Serializing big strings" webpack cache warning

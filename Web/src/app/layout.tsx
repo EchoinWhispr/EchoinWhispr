@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Inter, Outfit } from 'next/font/google';
+
 import { Providers } from '@/components/Providers';
 import { Navigation } from '@/components/Navigation';
 import { BottomNavigation } from '@/components/BottomNavigation';
@@ -9,28 +9,9 @@ import { ReactNode } from 'react';
 import './globals.css';
 import { FeatureFlagProvider } from '@/components/FeatureFlagProvider';
 
-// Primary body font - clean and highly readable
-const inter = Inter({
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-inter',
-  fallback: [
-    'system-ui',
-    '-apple-system',
-    'BlinkMacSystemFont',
-    'Segoe UI',
-    'Roboto',
-    'sans-serif',
-  ],
-});
-
-// Display font for headings - modern and impactful
-const outfit = Outfit({
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-outfit',
-  weight: ['400', '500', '600', '700', '800', '900'],
-});
+// Primary body and heading font variables (configured in globals.css)
+const inter = { variable: '' };
+const outfit = { variable: '' };
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://echoinwhispr.com'),

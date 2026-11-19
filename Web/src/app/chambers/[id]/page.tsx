@@ -1,9 +1,9 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useQuery, useMutation, usePaginatedQuery } from 'convex/react';
 import { api } from '@/lib/convex';
-import { useParams, useRouter, useSearchParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -34,11 +34,10 @@ export default function ChamberViewPage() {
   const params = useParams();
   const id = params.id;
   const router = useRouter();
-  const searchParams = useSearchParams();
   const { toast } = useToast();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  
+
   const [message, setMessage] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [isActionPending, setIsActionPending] = useState(false);
@@ -80,81 +79,17 @@ export default function ChamberViewPage() {
   const setTyping = useMutation(api.echoChambers.setTyping);
   const leaveChamber = useMutation(api.echoChambers.leaveChamber);
   const deleteChamber = useMutation(api.echoChambers.deleteChamber);
-  const updateAlias = useMutation(api.echoChambers.updateAlias);
-  const updateLastReadAt = useMutation(api.echoChambers.updateLastReadAt);
+const updateAlias = useMutation(api.echoChambers.updateAlias);
   const updateChamber = useMutation(api.echoChambers.updateChamber);
 
-  // Track initial unread count for the session (stored once on mount)
-  const [initialUnreadCount, setInitialUnreadCount] = useState<number | null>(null);
-  const hasAutoScrolledInitiallyRef = useRef(false);
-  const lastVisibleMessageIdRef = useRef<string | null>(null);
-
-  // Reset scroll tracking when chamber changes
-  useEffect(() => {
-    hasAutoScrolledInitiallyRef.current = false;
-    lastVisibleMessageIdRef.current = null;
-  }, [validId]);
-
-  // Auto-scroll to bottom on initial load and newly appended messages only
-  useEffect(() => {
-    if (messages.length === 0) return;
-
-    const lastMessageId = String(messages[messages.length - 1]?._id ?? '');
-    const shouldScrollInitial = !hasAutoScrolledInitiallyRef.current;
-    const shouldScrollForNewMessage =
-      lastVisibleMessageIdRef.current !== null &&
-      lastVisibleMessageIdRef.current !== lastMessageId;
-
-    if (shouldScrollInitial || shouldScrollForNewMessage) {
-      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-      hasAutoScrolledInitiallyRef.current = true;
-    }
-
-    lastVisibleMessageIdRef.current = lastMessageId;
-  }, [messages]);
-
-  // Cleanup typing timeout on unmount
-  useEffect(() => {
-    return () => {
-      isMountedRef.current = false;
-      if (typingTimeoutRef.current) {
-        clearTimeout(typingTimeoutRef.current);
-      }
-    };
-  }, []);
-
-  // Mark messages as read when entering the chamber and track unread count
-  const hasUpdatedLastRead = useRef(false);
-  
-  useEffect(() => {
-    if (!validId || !chamber || !messages) return;
-    
-    // Store the initial unread count (only once)
-    if (initialUnreadCount === null && chamber.userLastReadAt !== undefined) {
-      const lastRead = chamber.userLastReadAt || 0;
-      
-      // Count unread messages (messages after lastReadAt)
-      const unreadMessages = messages.filter(
-        (msg) => msg.createdAt > lastRead
-      ) || [];
-      setInitialUnreadCount(unreadMessages.length);
-    }
-    
-    // Update lastReadAt in the backend (only once per session)
-    if (!hasUpdatedLastRead.current && chamber.userLastReadAt !== undefined) {
-      hasUpdatedLastRead.current = true;
-      updateLastReadAt({ chamberId: validId as Id<'echoChambers'> }).catch(console.error);
-    }
-  }, [validId, chamber, messages, initialUnreadCount, updateLastReadAt]);
-
-  // Handle ?settings=true query param
-  useEffect(() => {
-    if (searchParams.get('settings') === 'true') {
-      setShowSettings(true);
-      // Clear the query param from URL
-      router.replace(`/chambers/${validId}`);
-    }
-  }, [searchParams, validId, router]);
+  const computedUnreadCount = useMemo(() => {
+    if (!chamber || !messages || chamber.userLastReadAt === undefined) return null;
+    const lastRead = chamber.userLastReadAt || 0;
+    const unreadMessages = messages.filter(
+      (msg) => msg.createdAt > lastRead
+    ) || [];
+    return unreadMessages.length;
+  }, [chamber, messages]);
 
   // Typing indicator with debounce
   const handleTyping = useCallback(() => {
@@ -427,15 +362,15 @@ export default function ChamberViewPage() {
               </Button>
             </div>
           )}
-          {messages?.map((msg, index) => {
+{messages?.map((msg, index) => {
             // Determine if this is the first unread message
             const previousMsg = index > 0 ? messages[index - 1] : null;
-            const isFirstUnread = initialUnreadCount !== null && 
-              initialUnreadCount > 0 &&
+            const isFirstUnread = computedUnreadCount !== null &&
+              computedUnreadCount > 0 &&
               chamber?.userLastReadAt !== undefined &&
               msg.createdAt > (chamber.userLastReadAt || 0) &&
               (!previousMsg || previousMsg.createdAt <= (chamber.userLastReadAt || 0));
-            
+
             return (
               <div key={msg._id}>
                 {/* Unread messages divider */}
@@ -443,7 +378,7 @@ export default function ChamberViewPage() {
                   <div className="flex items-center gap-4 my-4">
                     <div className="flex-1 h-px bg-amber-500/50" />
                     <span className="text-xs font-medium text-amber-400 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20">
-                      {initialUnreadCount} unread message{initialUnreadCount !== 1 ? 's' : ''}
+                      {computedUnreadCount} unread message{computedUnreadCount !== 1 ? 's' : ''}
                     </span>
                     <div className="flex-1 h-px bg-amber-500/50" />
                   </div>

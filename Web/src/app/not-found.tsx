@@ -1,3 +1,4 @@
+import React from 'react';
 import Link from 'next/link';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -5,7 +6,7 @@ import { Ghost, Home } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 
-export default function NotFound(): JSX.Element {
+export default function NotFound(): React.JSX.Element {
   return (
     <main className="flex min-h-[100dvh] flex-col items-center justify-center p-4 relative overflow-hidden">
       {/* Background Elements */}

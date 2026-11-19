@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, Suspense } from 'react';
+import React, { useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useSignUp } from '@clerk/nextjs';
 import {
@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/button';
 
 export const runtime = 'edge';
 
-function VerifyEmailAddressContent(): JSX.Element {
+function VerifyEmailAddressContent(): React.JSX.Element {
   const router = useRouter();
   const searchParams = useSearchParams();
   useSignUp();
@@ -63,7 +63,7 @@ function VerifyEmailAddressContent(): JSX.Element {
   );
 }
 
-export default function VerifyEmailAddressPage(): JSX.Element {
+export default function VerifyEmailAddressPage(): React.JSX.Element {
   return (
     <Suspense
       fallback={

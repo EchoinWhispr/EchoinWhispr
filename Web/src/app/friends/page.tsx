@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Users, UserPlus, Search, Sparkles, Lock } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { FEATURE_FLAGS } from '@/config/featureFlags';
@@ -301,24 +301,22 @@ function FindFriendsTab() {
 
 function MoodMatchTab() {
   const [mood, setMood] = useState('');
-  const [match, setMatch] = useState<typeof api.users.findMoodMatch._returnType>(null);
-  const [isSearching, setIsSearching] = useState(false);
   const { sendFriendRequest, isLoading: isSending } = useSendFriendRequest();
-  
+
   const [triggerSearch, setTriggerSearch] = useState(false);
-  
+
   const matchResult = useQuery(api.users.findMoodMatch, triggerSearch ? { mood: mood || undefined } : 'skip');
 
-  useEffect(() => {
-    if (matchResult === undefined) return;
-    setMatch(matchResult);
-    setTriggerSearch(false);
-    setIsSearching(false);
+  const match = useMemo(() => {
+    if (matchResult === undefined) return null;
+    return matchResult;
   }, [matchResult]);
 
+  const isSearching = useMemo(() => {
+    return triggerSearch && matchResult === undefined;
+  }, [triggerSearch, matchResult]);
+
   const handleFindMatch = () => {
-    setMatch(null);
-    setIsSearching(true);
     setTriggerSearch(true);
   };
 

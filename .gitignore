@@ -40,6 +40,17 @@ convex/_generated.ts
 dist/
 build/
 
+# TypeScript build info
+*.tsbuildinfo
+
+# Debug and audit outputs
+audit-output.txt
+audit-result*.txt
+tsc_output*.txt
+tsc-output*.txt
+typescript-errors*.txt
+tmp_*.js
+
 # Environment variables
 .env
 .env.*
