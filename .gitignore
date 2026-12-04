@@ -184,3 +184,15 @@ firestore-debug.log
 .openai/
 .chatgpt/
 GEMINI.md
+
+# Local-only internal/agent/env files
+.env.production
+HANDOFF.md
+Web/.env.development
+Web/.env.production
+Web/audit-output.txt
+Web/audit.json
+audit-result.txt
+audit-result3.txt
+audit-result4.txt
+audit-result5.txt
